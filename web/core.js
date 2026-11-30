@@ -41,6 +41,16 @@
         row.ms += edge-cursor; row.end = edge; days.set(key,row); cursor = edge;
       }
     }
+    for (const row of days.values()) {
+      const first = localDate(row.date);
+      first.setHours(4,0,0,0);
+      const next = new Date(first);
+      next.setDate(next.getDate()+1);
+      row.start = Math.max(record.started,first.getTime());
+      row.end = Math.min(record.ended ?? now,next.getTime());
+      const elapsed = row.end-row.start;
+      row.focusPercent = elapsed>0 ? Math.min(100,Math.round(100*row.ms/elapsed)) : 0;
+    }
     return [...days.values()];
   }
   const rows = (state,now) => [...state.records,...(state.active ? [state.active] : [])].flatMap(r=>split(r,now));

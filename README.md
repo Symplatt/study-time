@@ -15,6 +15,10 @@
 - 按每段起止时间差累计，暂停不计入；每个学习日从当地凌晨 4 点至次日凌晨 4 点，跨过此分界才拆分。
 - 底部“设置”根页面并列提供数据导入、导出按钮，支持 JSON 导入导出，导出复制到剪切板，导入读取剪切板中的 JSON 并显示预览，不申请全盘存储权限。
 
+## 1.1.1 更新
+
+- 首页每条专注记录的起止时间后显示专注占比。暂停时间计入总时长，跨学习日按当天时段计算。例如 08:00 至 12:00 休息 1 小时，显示 75%。
+
 ## 1.1.0 更新
 
 - 从 1.0.13 升级至 1.1.0，新增两种统计方式，并同步统计标签、日期范围、日均、次数及周期内卡片数据；两个卡片原有的历史／周期范围偏好继续分别保存。
@@ -23,7 +27,7 @@
 - 设置页新增「关于软件」按钮，展示拾时简介、当前版本、本次更新说明与「查看版本发布」入口；Android 调用系统浏览器，网页打开新标签，查看 GitHub 更新记录与安装包。该入口需要联网，不在应用内自动检查或下载安装。
 - Android versionCode 递增至 15，保留包名、签名、存储键及备份格式。
 
-以下为历史版本的变更记录，当前行为以上方功能说明及 1.1.0 为准。
+以下为历史版本的变更记录，当前行为以上方功能说明及 1.1.1 为准。
 
 ## 1.0.13 更新
 
@@ -146,7 +150,7 @@ Android 项目在 `android` 中，使用 JDK 17+、Gradle 8.14、Android SDK 35 
 本地 HTML 采用 Android 官方建议的 `loadDataWithBaseURL` 载入，禁用文件访问与 WebView 外部导航；「查看版本发布」通过固定地址调用系统浏览器，APK 本身未申请网络权限。
 参考：https://developer.android.com/develop/ui/views/layout/webapps/load-local-content
 
-也可完全离线构建：在项目目录运行 `./scripts/build-apk.ps1 -Sdk <SDK目录> -Jdk <JDK目录>`，脚本直接使用官方 aapt2、javac、d8、zipalign、apksigner，不依赖 Gradle 下载。输出 `dist/shishi-1.1.0.apk`。
+也可完全离线构建：在项目目录运行 `./scripts/build-apk.ps1 -Sdk <SDK目录> -Jdk <JDK目录>`，脚本直接使用官方 aapt2、javac、d8、zipalign、apksigner，不依赖 Gradle 下载。输出 `dist/shishi-1.1.1.apk`。
 
 交付 APK 为本地测试签名包，不是应用商店发布包；签名密钥保存在本项目 `.tools/debug.keystore`，后续升级需保留该密钥。
 
