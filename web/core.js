@@ -18,7 +18,10 @@
   const duration = (a,now) => segments(a,now).reduce((n,[s,e])=>n+e-s,0);
   function finish(state,now) {
     if (!state.active) return state;
-    const record = {...state.active, since:null, ended:now, segments:segments(state.active,now)};
+    const completed = segments(state.active,now);
+    // A paused timer already closed its last focus segment.
+    const ended = completed.length ? completed[completed.length-1][1] : state.active.started;
+    const record = {...state.active, since:null, ended, segments:completed};
     return {...state,active:null,records:[...state.records,record]};
   }
   // Each hour starts a darker lap on the same gray track; cap only the ring, never the timer.

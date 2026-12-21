@@ -9,3 +9,20 @@ test('近七天含今天、排除第八天，空日期补零',()=>{let s=C.initi
 test('跨年月份有序、近30天长度正确',()=>{const now=t('2026-01-02T12:00:00');const d=C.buckets(C.initial(),'year',now);assert.equal(d.buckets[0].key,'2025-01');assert.equal(d.buckets[12].key,'2026-01');assert.equal(C.buckets(C.initial(),'month',now).buckets.length,30);});
 test('系统时间回调不产生负时长',()=>{const s=C.start(C.initial(),5000);assert.equal(C.duration(s.active,1000),0);});
 test('损坏的数据会被识别',()=>{assert.equal(C.validState({version:1,records:[{}],active:null}),false);assert.ok(C.validState(C.initial()));});
+test('暂停后直接结束只保留中途暂停，重开后保存的记录截止到最后一次暂停',()=>{
+ const at=time=>t('2026-12-21T'+time+':00');
+ let s=C.start(C.initial(),at('08:00'));
+ for(const time of ['09:00','09:30','10:00'])s=C.toggle(s,at(time));
+ s=C.finish(JSON.parse(JSON.stringify(s)),at('12:00'));
+ assert.equal(s.records[0].ended,at('10:00'));
+ const [row]=C.rows(s,at('12:00'));
+ assert.equal(row.start,at('08:00'));
+ assert.equal(row.end,at('10:00'));
+ assert.equal(row.ms,90*60000);
+ assert.equal(row.focusPercent,75);
+});
+test('最后一次暂停跨过学习日分界时不延长记录',()=>{
+ const start=t('2026-12-21T03:00:00'),pause=start+1800000,end=start+7200000;
+ const s=C.finish(C.toggle(C.start(C.initial(),start),pause),end);
+ assert.deepEqual(C.rows(s,end).map(r=>[r.date,r.end,r.focusPercent]),[['2026-12-20',pause,100]]);
+});
